@@ -1,0 +1,25 @@
+# De marketplace-repo is een aparte (gecloonde) repo — hoort hier niet in.
+marketplace/
+
+# Lokale Claude-permissies (machine-specifiek)
+.claude/settings.local.json
+
+# Dependencies / build (web/.gitignore dekt web/ ook af, dit is de vangnet)
+node_modules/
+.next/
+out/
+build/
+coverage/
+
+# Env & secrets
+.env*
+
+# Misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.vercel

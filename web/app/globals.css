@@ -1,0 +1,286 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --muted: #6b6b6b;
+  --line: #111111;
+  --hairline: #e6e6e6;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0e0e10;
+  --foreground: #f3f3f1;
+  --muted: #8c8c8c;
+  --line: #f3f3f1;
+  --hairline: #2a2a2e;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+html,
+body,
+.box,
+.btn,
+.shadow-hard,
+.shadow-hard-sm {
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* ---------- type ---------- */
+.font-pixel {
+  font-family: var(--font-pixel), ui-monospace, monospace;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+
+/* ---------- pixel rendering ---------- */
+.pixelated {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+/* ---------- retro UI primitives ---------- */
+.box {
+  border: 2px solid var(--line);
+  background: var(--background);
+}
+.hairline {
+  border: 1px solid var(--hairline);
+}
+.shadow-hard {
+  box-shadow: 5px 5px 0 0 var(--line);
+}
+.shadow-hard-sm {
+  box-shadow: 3px 3px 0 0 var(--line);
+}
+.lift {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.lift:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 0 var(--line);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid var(--line);
+  background: var(--background);
+  color: var(--line);
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.1s ease, color 0.1s ease, transform 0.1s ease;
+  user-select: none;
+}
+.btn:hover {
+  background: var(--line);
+  color: var(--background);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: var(--line);
+  color: var(--background);
+}
+.btn-primary:hover {
+  background: var(--background);
+  color: var(--line);
+}
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+label {
+  display: block;
+}
+
+input,
+textarea,
+select {
+  border: 2px solid var(--line);
+  background: var(--background);
+  color: var(--foreground);
+  padding: 0.55rem 0.7rem;
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 3px solid var(--line);
+  outline-offset: 2px;
+}
+::placeholder {
+  color: #9a9a9a;
+}
+
+/* ---------- animations ---------- */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2px); }
+}
+@keyframes arm-draw {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(14deg); }
+}
+@keyframes blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes float-y2 {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes pulse-box {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+@keyframes stroke-appear {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes talk-a {
+  0%, 44% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes talk-b {
+  0%, 44% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+@keyframes type-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1px); }
+}
+@keyframes sweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+.anim-bob { animation: bob 1.8s steps(2, end) infinite; }
+.anim-arm {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: arm-draw 0.85s ease-in-out infinite;
+}
+.anim-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.6s ease-in-out infinite;
+}
+.anim-float { animation: float-y 3.4s ease-in-out infinite; }
+.anim-float2 { animation: float-y2 4.1s ease-in-out infinite; }
+.anim-spin { animation: spin-slow 3s linear infinite; }
+.anim-pulse { animation: pulse-box 1s steps(2, end) infinite; }
+.anim-caret { animation: caret 1s steps(1, end) infinite; }
+.anim-stroke { animation: stroke-appear 3s ease-in-out infinite; }
+.anim-talk-a { animation: talk-a 2.8s steps(1, end) infinite; }
+.anim-talk-b { animation: talk-b 2.8s steps(1, end) infinite; }
+.anim-type { animation: type-bob 0.5s ease-in-out infinite; }
+
+/* ---------- markdown-rapport ---------- */
+.report {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.report h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0 0 0.6rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--line);
+}
+.report h3 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 1.1rem 0 0.4rem;
+}
+.report p {
+  margin: 0.5rem 0;
+}
+.report ul,
+.report ol {
+  margin: 0.5rem 0;
+  padding-left: 1.2rem;
+  list-style: revert;
+}
+.report li {
+  margin: 0.2rem 0;
+}
+.report strong {
+  font-weight: 700;
+}
+.report em {
+  color: var(--muted);
+  font-style: italic;
+}
+.report code {
+  border: 1px solid var(--hairline);
+  padding: 0 0.25rem;
+  font-size: 0.8em;
+}
+.report table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.6rem 0;
+}
+.report th,
+.report td {
+  border: 1px solid var(--line);
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+}
+.report th {
+  font-weight: 700;
+}
+
+.scanline {
+  position: relative;
+  overflow: hidden;
+}
+.scanline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(17, 17, 17, 0.07), transparent);
+  animation: sweep 2.4s linear infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-bob, .anim-arm, .anim-blink, .anim-float, .anim-float2,
+  .anim-spin, .anim-pulse, .anim-caret, .anim-stroke,
+  .anim-talk-a, .anim-talk-b, .anim-type, .scanline::after {
+    animation: none !important;
+  }
+}
