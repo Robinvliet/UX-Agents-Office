@@ -1,0 +1,14 @@
+{
+  "name": "uxagents-runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lokale runner die UX·Agents-Office plugins draait via de Claude Agent SDK en voortgang streamt naar de webapp.",
+  "scripts": {
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.165"
+  }
+}

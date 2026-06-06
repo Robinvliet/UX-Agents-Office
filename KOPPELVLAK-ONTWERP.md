@@ -175,3 +175,60 @@ Dit is waar het werk en het risico zit — niet in de front-end.
    hoe we Figma + Chrome server-side oplossen.
 4. **Figma-toegang:** gedeeld Figma-serviceaccount/token voor de backend, of per
    gebruiker inloggen?
+
+---
+
+## 7. Deel B — runner: technische bevindingen (Claude Agent SDK)
+
+Onderzocht tegen de officiële Agent SDK-docs (juni 2026). Conclusie: technisch goed
+te doen met de **TypeScript Agent SDK** (`@anthropic-ai/claude-agent-sdk`), met één
+belangrijke prerequisite.
+
+### ⚠️ Authenticatie — API-key is verplicht
+- De Agent SDK **kan niet draaien op de Claude/claude.ai-login**. Anthropic staat het
+  hergebruiken van de abonnements-login door eigen agents niet toe (ToS).
+- Je hebt dus een **Anthropic API-key** nodig (via console.anthropic.com), ook als je
+  een Pro/Max-abonnement hebt.
+- Gunstig: vanaf **15 juni 2026** krijgen Pro/Max-gebruikers een maandelijks
+  Agent-SDK-tegoed ($20 Pro / $100–$200 Max) dat SDK-gebruik dekt **mits de API-key aan
+  je abonnementsaccount hangt**. De key blijft nodig; het tegoed dekt (een deel van) de
+  kosten. Bron: Anthropic support "Use the Claude Agent SDK with your Claude plan".
+- **Gevolg:** kleine setup-stap voor Robin — een API-key aanmaken. Geen blokkade.
+
+### Plugins laden (eersteklas ondersteund)
+```ts
+import { query } from "@anthropic-ai/claude-agent-sdk";
+for await (const m of query({
+  prompt: "/anniko-handoff-checker:handoff-review",
+  options: { plugins: [{ type: "local", path: "<repo>/plugins/anniko-handoff-checker" }] }
+})) { /* … */ }
+```
+Skills zijn genamespaced als `plugin:skill` en aan te roepen via `/plugin:skill`. De
+`system`/`init`-boodschap bevat de geladen plugins/skills/MCP-status (handig om te
+verifiëren).
+
+### Figma MCP koppelen
+Via `options.mcpServers` (stdio of http/sse) + `allowedTools: ["mcp__figma__*"]`. Anniko
+bundelt zelf geen `.mcp.json`, dus de runner configureert de Figma MCP. **Lokaal te
+verifiëren:** exacte endpoint/commando van de Figma MCP (de officiële Figma MCP draait
+doorgaans lokaal vanuit de Figma-desktopapp).
+
+### Streamen → onze events
+`query()` levert een async-iterator met getypte berichten: `system/init`, `assistant`,
+`stream_event` (tekst-deltas, met `includePartialMessages`), en `result`
+(`success` → `message.result` = het Markdown-rapport, of `error_during_execution`).
+Dit mapt 1-op-1 op ons contract in `web/lib/runnerContract.ts`:
+`assistant`/`stream_event` → `log`, tool-gebruik → `step`, `result` → `result`.
+
+### Non-interactief draaien (geen mens nodig)
+- `allowedTools` + `permissionMode` pre-approven de tools (geen permissievragen).
+- **`canUseTool`-callback** vangt `AskUserQuestion` af en beantwoordt die automatisch —
+  precies de plek om **de wizard-antwoorden in te voeren**. Zonder deze callback blijft
+  een vraag hangen; mét callback draait het door.
+
+### Aandachtspunten om lokaal te testen
+- Exacte Figma MCP-config (endpoint/commando) en dat hij "connected" is.
+- De precieze vorm van Anniko's `AskUserQuestion`-intake (zodat we de juiste antwoorden
+  injecteren) — of we slaan de vraag over door alle input al in de prompt te zetten.
+- Geen gepubliceerd voorbeeld van "plugins + skills headless → web-UI"; we bouwen dit
+  zelf, leunend op het streaming-voorbeeld uit de docs.

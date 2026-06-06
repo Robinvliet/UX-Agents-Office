@@ -11,28 +11,31 @@ import Portrait from "./Portrait";
 import MarkdownReport from "./MarkdownReport";
 
 export default function RunView({ agent }: { agent: Agent }) {
-  const { statuses, currentIndex, logLines, finished, restart } = useAgentRun(agent.steps);
-  const [project, setProject] = useState<string>("");
-  const logRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
+  // Wizard-invoer (lazy uit sessionStorage) — gaat naar de runner als input.
+  const [input] = useState<Record<string, string>>(() => {
+    if (typeof window === "undefined") return {};
     try {
-      const raw = sessionStorage.getItem(`uxagent:run:${agent.id}`);
-      if (raw) {
-        const v = JSON.parse(raw) as Record<string, string>;
-        setProject(v.projectName || v.buildUrl || v.figmaUrl || "");
-      }
+      return JSON.parse(sessionStorage.getItem(`uxagent:run:${agent.id}`) || "{}");
     } catch {
-      /* geen opgeslagen input — prima */
+      return {};
     }
-  }, [agent.id]);
+  });
+
+  const { statuses, currentIndex, logLines, finished, result, error, restart } = useAgentRun(
+    agent,
+    input,
+  );
+  const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
   }, [logLines]);
 
+  const project = input.projectName || input.buildUrl || input.figmaUrl || "";
+  const report = result ?? agent.sampleReport;
+
   function downloadReport() {
-    const blob = new Blob([agent.sampleReport], { type: "text/markdown" });
+    const blob = new Blob([report], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -44,10 +47,13 @@ export default function RunView({ agent }: { agent: Agent }) {
   const doneCount = statuses.filter((s) => s === "done").length;
   const progress = Math.round((doneCount / agent.steps.length) * 100);
   const currentLabel = finished
-    ? "Klaar"
+    ? error
+      ? "Gestopt"
+      : "Klaar"
     : currentIndex >= 0 && currentIndex < agent.steps.length
     ? agent.steps[currentIndex].label
     : "Voorbereiden…";
+  const badge = finished ? (error ? "FOUT" : "KLAAR") : "AAN HET WERK";
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-8">
@@ -65,10 +71,10 @@ export default function RunView({ agent }: { agent: Agent }) {
         {project && <span className="text-sm text-[var(--muted)]">— {project}</span>}
         <span
           className={`ml-auto box px-2 py-1 font-pixel text-[8px] ${
-            finished ? "bg-[var(--line)] text-[var(--background)]" : "bg-[var(--background)]"
+            finished && !error ? "bg-[var(--line)] text-[var(--background)]" : "bg-[var(--background)]"
           }`}
         >
-          {finished ? "KLAAR" : "AAN HET WERK"}
+          {badge}
         </span>
       </div>
 
@@ -127,8 +133,29 @@ export default function RunView({ agent }: { agent: Agent }) {
             </div>
           </div>
 
+          {/* foutpaneel */}
+          {finished && error && (
+            <div className="box shadow-hard p-5">
+              <div className="flex items-center gap-2">
+                <span className="font-pixel text-[10px]">⚠ FOUT</span>
+              </div>
+              <p className="mt-3 text-sm">{error}</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <button className="btn btn-primary" onClick={restart}>
+                  ↻ Opnieuw proberen
+                </button>
+                <Link href={`/agent/${agent.id}`} className="btn">
+                  Andere invoer
+                </Link>
+                <Link href="/" className="btn">
+                  Terug naar kantoor
+                </Link>
+              </div>
+            </div>
+          )}
+
           {/* completion-paneel */}
-          {finished && (
+          {finished && !error && (
             <div className="box shadow-hard p-5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -141,7 +168,7 @@ export default function RunView({ agent }: { agent: Agent }) {
               </div>
 
               <div className="mt-4 max-h-[460px] overflow-y-auto border-2 border-[var(--line)] p-4">
-                <MarkdownReport markdown={agent.sampleReport} />
+                <MarkdownReport markdown={report} />
               </div>
 
               <div className="mt-5 flex flex-wrap gap-3">

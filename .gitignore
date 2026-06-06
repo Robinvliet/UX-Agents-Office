@@ -11,8 +11,13 @@ out/
 build/
 coverage/
 
-# Env & secrets
-.env*
+# Env & secrets — echte env-bestanden negeren, maar .example-bestanden wél meenemen
+.env
+.env.local
+.env.*.local
+**/.env
+**/.env.local
+**/.env.*.local
 
 # Misc
 .DS_Store
